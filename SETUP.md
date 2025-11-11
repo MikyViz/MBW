@@ -83,7 +83,10 @@
 Если нужен новый ключ:
 1. Зарегистрируйтесь на [OpenWeatherMap](https://openweathermap.org/)
 2. Получите бесплатный API ключ
-3. Замените в `app/build.gradle.kts` в `buildConfigField("String", "WEATHER_API_KEY", "ВАШ_КЛЮЧ")`
+3. Добавьте в `local.properties`:
+   ```properties
+   WEATHER_API_KEY=ваш_ключ_здесь
+   ```
 
 ## 📱 Минимальные требования
 

@@ -88,11 +88,11 @@ implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
 
 ## API Configuration 🔑
 
-```kotlin
-// В app/build.gradle.kts:
-buildConfigField("String", "WEATHER_API_KEY", "\"1e79072404f93c5b88c1afe026dbda5d\"")
-buildConfigField("String", "BASE_URL", "\"https://api.openweathermap.org/data/2.5/\"")
-buildConfigField("String", "IMG_URL", "\"https://openweathermap.org/img/wn/\"")
+```properties
+# В local.properties добавьте:
+WEATHER_API_KEY=ваш_ключ_здесь
+
+# BASE_URL и IMG_URL уже настроены в build.gradle.kts
 ```
 
 ## Примеры использования 💡

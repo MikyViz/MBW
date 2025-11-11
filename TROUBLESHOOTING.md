@@ -72,9 +72,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 **Причина 2:** API ключ неверный.
 
 **Решение:**
-Проверьте API ключ в `app/build.gradle.kts`:
-```kotlin
-buildConfigField("String", "WEATHER_API_KEY", "\"1e79072404f93c5b88c1afe026dbda5d\"")
+Проверьте API ключ в `local.properties`:
+```properties
+WEATHER_API_KEY=ваш_ключ_здесь
 ```
 
 ---

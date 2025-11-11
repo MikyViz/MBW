@@ -66,8 +66,9 @@ MBW/
 
 ## 🔑 API Конфигурация:
 
-```kotlin
-API_KEY: 1e79072404f93c5b88c1afe026dbda5d
+```properties
+# В local.properties добавьте:
+WEATHER_API_KEY=ваш_ключ_здесь
 BASE_URL: https://api.openweathermap.org/data/2.5/
 IMAGE_URL: https://openweathermap.org/img/wn/
 ```
