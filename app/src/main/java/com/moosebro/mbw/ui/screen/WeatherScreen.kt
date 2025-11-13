@@ -1,5 +1,11 @@
 package com.moosebro.mbw.ui.screen
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -8,22 +14,28 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.collectAsState
+import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
+import com.google.android.gms.location.LocationServices
 import com.moosebro.mbw.BuildConfig
+import com.moosebro.mbw.R
 import com.moosebro.mbw.data.model.WeatherResponse
 import com.moosebro.mbw.ui.viewmodel.WeatherViewModel
 import java.text.SimpleDateFormat
@@ -35,7 +47,26 @@ import kotlin.math.roundToInt
 fun WeatherScreen(viewModel: WeatherViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
+    var showLanguageMenu by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val context = LocalContext.current
+    
+    // Пересоздаем активность при смене языка
+    if (uiState.shouldRecreateActivity) {
+        (context as? ComponentActivity)?.recreate()
+        viewModel.onActivityRecreated()
+    }
+    
+    // Location permission launcher
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
+            // Permission granted, get location
+            getCurrentLocation(context, viewModel)
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -56,14 +87,128 @@ fun WeatherScreen(viewModel: WeatherViewModel) {
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
+            // Settings button in top right
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Box {
+                    IconButton(onClick = { showLanguageMenu = true }) {
+                        Icon(
+                            Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.settings),
+                            tint = Color.White
+                        )
+                    }
+                    
+                    DropdownMenu(
+                        expanded = showLanguageMenu,
+                        onDismissRequest = { showLanguageMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.language_system)) },
+                            onClick = {
+                                viewModel.setLanguage("system")
+                                showLanguageMenu = false
+                            },
+                            leadingIcon = {
+                                if (uiState.selectedLanguage == "system") {
+                                    Text("✓")
+                                }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.language_russian)) },
+                            onClick = {
+                                viewModel.setLanguage("ru")
+                                showLanguageMenu = false
+                            },
+                            leadingIcon = {
+                                if (uiState.selectedLanguage == "ru") {
+                                    Text("✓")
+                                }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.language_english)) },
+                            onClick = {
+                                viewModel.setLanguage("en")
+                                showLanguageMenu = false
+                            },
+                            leadingIcon = {
+                                if (uiState.selectedLanguage == "en") {
+                                    Text("✓")
+                                }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.language_hebrew)) },
+                            onClick = {
+                                viewModel.setLanguage("he")
+                                showLanguageMenu = false
+                            },
+                            leadingIcon = {
+                                if (uiState.selectedLanguage == "he") {
+                                    Text("✓")
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+            
+            // Location Button
+            Button(
+                onClick = {
+                    // Check permission
+                    val hasPermission = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED || 
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    
+                    if (hasPermission) {
+                        getCurrentLocation(context, viewModel)
+                    } else {
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White.copy(alpha = 0.3f)
+                )
+            ) {
+                Icon(
+                    Icons.Default.LocationOn,
+                    contentDescription = "Get current location",
+                    tint = Color.White
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.use_my_location),
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            
             // Search Bar
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                placeholder = { Text("Введите название города") },
+                    .padding(vertical = 8.dp),
+                placeholder = { Text(stringResource(R.string.search_hint)) },
                 trailingIcon = {
                     IconButton(onClick = {
                         if (searchQuery.isNotBlank()) {
@@ -142,7 +287,7 @@ fun WeatherContent(weather: WeatherResponse) {
 
         // Date
         val currentDate = remember {
-            SimpleDateFormat("EEEE, d MMMM yyyy", Locale("ru")).format(Date())
+            SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(Date())
         }
         Text(
             text = currentDate,
@@ -181,7 +326,7 @@ fun WeatherContent(weather: WeatherResponse) {
         )
 
         Text(
-            text = "Ощущается как ${weather.main.feelsLike.roundToInt()}°C",
+            text = stringResource(R.string.feels_like, weather.main.feelsLike.roundToInt()),
             fontSize = 18.sp,
             color = Color.White.copy(alpha = 0.8f)
         )
@@ -201,22 +346,22 @@ fun WeatherContent(weather: WeatherResponse) {
             Column(
                 modifier = Modifier.padding(20.dp)
             ) {
-                WeatherDetailRow("Мин. температура", "${weather.main.tempMin.roundToInt()}°C")
+                WeatherDetailRow(stringResource(R.string.min_temperature), "${weather.main.tempMin.roundToInt()}°C")
                 HorizontalDivider(color = Color.White.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 8.dp))
 
-                WeatherDetailRow("Макс. температура", "${weather.main.tempMax.roundToInt()}°C")
+                WeatherDetailRow(stringResource(R.string.max_temperature), "${weather.main.tempMax.roundToInt()}°C")
                 HorizontalDivider(color = Color.White.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 8.dp))
 
-                WeatherDetailRow("Влажность", "${weather.main.humidity}%")
+                WeatherDetailRow(stringResource(R.string.humidity), "${weather.main.humidity}%")
                 HorizontalDivider(color = Color.White.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 8.dp))
 
-                WeatherDetailRow("Давление", "${weather.main.pressure} гПа")
+                WeatherDetailRow(stringResource(R.string.pressure), "${weather.main.pressure} ${stringResource(R.string.unit_hpa)}")
                 HorizontalDivider(color = Color.White.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 8.dp))
 
-                WeatherDetailRow("Скорость ветра", "${weather.wind.speed} м/с")
+                WeatherDetailRow(stringResource(R.string.wind_speed), "${weather.wind.speed} ${stringResource(R.string.unit_ms)}")
                 HorizontalDivider(color = Color.White.copy(alpha = 0.3f), modifier = Modifier.padding(vertical = 8.dp))
 
-                WeatherDetailRow("Видимость", "${weather.visibility / 1000} км")
+                WeatherDetailRow(stringResource(R.string.visibility), "${weather.visibility / 1000} ${stringResource(R.string.unit_km)}")
             }
         }
 
@@ -255,7 +400,7 @@ fun WeatherContent(weather: WeatherResponse) {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Восход",
+                        text = stringResource(R.string.sunrise),
                         fontSize = 14.sp,
                         color = Color.White.copy(alpha = 0.7f)
                     )
@@ -274,7 +419,7 @@ fun WeatherContent(weather: WeatherResponse) {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Закат",
+                        text = stringResource(R.string.sunset),
                         fontSize = 14.sp,
                         color = Color.White.copy(alpha = 0.7f)
                     )
@@ -331,7 +476,7 @@ fun ErrorContent(error: String, onDismiss: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Ошибка",
+                text = stringResource(R.string.error),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Red
@@ -356,4 +501,14 @@ fun ErrorContent(error: String, onDismiss: () -> Unit) {
     }
 }
 
+@SuppressLint("MissingPermission")
+fun getCurrentLocation(context: android.content.Context, viewModel: WeatherViewModel) {
+    val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+    
+    fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+        if (location != null) {
+            viewModel.getWeatherByCoordinates(location.latitude, location.longitude)
+        }
+    }
+}
 

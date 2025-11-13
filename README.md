@@ -137,7 +137,7 @@ MIT License - свободное использование и модифика�
 
 **MooseBro**
 - Package: `com.moosebro.mbw`
-- Email: your-email@example.com
+- Email: vizenovsky@gmail.com
 
 ## 🤝 Вклад
 

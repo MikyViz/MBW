@@ -1,3 +1,38 @@
 <resources>
     <string name="app_name">MooseBro Weather</string>
+    
+    <!-- Search -->
+    <string name="search_hint">Введите название города</string>
+    <string name="use_my_location">📍 Моё местоположение</string>
+    
+    <!-- Weather Info -->
+    <string name="feels_like">Ощущается как %1$d°C</string>
+    <string name="min_temperature">Мин. температура</string>
+    <string name="max_temperature">Макс. температура</string>
+    <string name="humidity">Влажность</string>
+    <string name="pressure">Давление</string>
+    <string name="wind_speed">Скорость ветра</string>
+    <string name="visibility">Видимость</string>
+    <string name="sunrise">Восход</string>
+    <string name="sunset">Закат</string>
+    
+    <!-- Units -->
+    <string name="unit_hpa">гПа</string>
+    <string name="unit_ms">м/с</string>
+    <string name="unit_km">км</string>
+    
+    <!-- Error -->
+    <string name="error">Ошибка</string>
+    <string name="error_city_not_found">Город не найден или произошла ошибка</string>
+    <string name="error_coordinates">Не удалось получить погоду по координатам</string>
+    <string name="error_unknown">Неизвестная ошибка</string>
+    <string name="error_location_permission">Требуется разрешение на определение местоположения</string>
+    
+    <!-- Settings -->
+    <string name="settings">Настройки</string>
+    <string name="language_settings">Язык приложения</string>
+    <string name="language_system">Системный</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
 </resources>

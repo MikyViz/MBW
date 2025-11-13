@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">MooseBro Weather</string>
+    
+    <!-- Search -->
+    <string name="search_hint">הזן שם עיר</string>
+    <string name="use_my_location">📍 המיקום שלי</string>
+    
+    <!-- Weather Info -->
+    <string name="feels_like">מרגיש כמו %1$d°C</string>
+    <string name="min_temperature">טמפ׳ מינימלית</string>
+    <string name="max_temperature">טמפ׳ מקסימלית</string>
+    <string name="humidity">לחות</string>
+    <string name="pressure">לחץ אוויר</string>
+    <string name="wind_speed">מהירות רוח</string>
+    <string name="visibility">נראות</string>
+    <string name="sunrise">זריחה</string>
+    <string name="sunset">שקיעה</string>
+    
+    <!-- Units -->
+    <string name="unit_hpa">hPa</string>
+    <string name="unit_ms">מ׳/ש׳</string>
+    <string name="unit_km">ק״מ</string>
+    
+    <!-- Error -->
+    <string name="error">שגיאה</string>
+</resources>
